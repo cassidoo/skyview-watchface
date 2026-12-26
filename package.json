@@ -4,12 +4,13 @@
     "keywords": [
         "pebble-app"
     ],
-    "name": "watchface-tutorial",
+    "name": "skyview-watchface",
     "pebble": {
-        "displayName": "Tutorial Watchface",
+        "displayName": "Skyview",
+        "capabilities": ["location"],
         "enableMultiJS": true,
         "manifestVersion": 2,
-        "messageKeys": [],
+        "messageKeys": ["LATITUDE", "LONGITUDE"],
         "projectType": "moddable",
         "resources": {
             "media": []
@@ -19,7 +20,13 @@
             "emery",
             "gabbro"
         ],
-        "usesPermissions": [],
+        "usesPermissions": [
+            {
+                "name": "Location",
+                "reason": "Calculate local sunrise and sunset on your watch",
+                "required": false
+            }
+        ],
         "uuid": "c235ccf5-5f4e-493b-9a57-fac53735112f",
         "watchapp": {
             "watchface": true
