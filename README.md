@@ -2,6 +2,8 @@
 
 A Pebble watchface that highlights where the sun (or moon!) is in the sky.
 
+[Pebble app store link](https://apps.repebble.com/2db94282161f4a8fa8a9e7f0)
+
 ![Skyview at 08:24 on a Pebble Round 2](screenshots/gabbro_4_morning.png) ![Skyview at 20:37 on a Pebble Round 2](screenshots/gabbro_2_night.png)
 
 The sun moves across the screen throughout the day. When the sun sets, your watch goes into dark mode! The moon makes its way across the screen until sunrise.
