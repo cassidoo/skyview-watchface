@@ -34,7 +34,7 @@
                 </select>
             </label>
             <label class="option">
-                <span>Date on the left<small>Saturday, Dec 26</small></span>
+                <span>Date on the left<small>Sat, Dec 26</small></span>
                 <input type="checkbox" name="date">
             </label>
             <label class="option">
@@ -81,7 +81,7 @@
             if (!result) return;
             fields.font.replaceChildren();
             for (const font of result.fonts) {
-                const name = font.replace("DroidSerif", "Droid Serif").replace("-", " ");
+                const name = font.replace("-", " ");
                 fields.font.add(new Option(name, font));
             }
             for (const key of ["font", "format", "labelSize", "battery"]) fields[key].value = result.settings[key];

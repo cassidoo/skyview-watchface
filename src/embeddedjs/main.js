@@ -14,9 +14,9 @@ const day = {
 };
 const night = {
     background: day.ink,
-    disk: render.makeColor(85, 85, 85),
+    disk: render.makeColor(0, 0, 85),
     ink: day.background,
-    shade: render.makeColor(170, 170, 170),
+    shade: day.background,
     green: render.makeColor(0, 255, 85)
 };
 const red = render.makeColor(255, 0, 0);
@@ -28,7 +28,8 @@ let weather = "";
 let lastTick, previousDot, palette, disk;
 
 function timeFont(name) {
-    if (!name || name === "Skyview") return null;
+    // Older cached fonts use the default pixel clock until the phone syncs.
+    if (!["Roboto-Bold 49", "Bitham-Bold 42", "Bitham-Light 42"].includes(name)) return null;
     const [family, size] = name.split(" ");
     return new render.Font(family, Number(size));
 }

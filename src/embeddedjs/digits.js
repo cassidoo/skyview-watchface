@@ -1,6 +1,6 @@
 import { dateLabel, drawLabel } from "./labels.js";
 
-const rows = [
+const skyview = [
     "..#######.. ...##. ..######.. ..#####.. ......###. .######## ..######. ######### ..#####.. ..#####..",
     ".#########. ..###. .########. .#######. .....####. .######## .######## ######### .#######. .#######.",
     "###.....### .####. ###....### ###...### ....#####. .##...... ###....## .......## ###...### ###...###",
@@ -16,7 +16,19 @@ const rows = [
     "..#######.. ###### ########## ..#####.. .......##. ..#####.. ..#####.. ..##..... ..#####.. .######.."
 ].map(row => row.split(" "));
 
-function drawPixelDigit(render, digit, x, top, unit, ink, shade, disk) {
+const digital = [
+    "##### ##. ##### ##### #...# ##### ##### ##### ##### #####",
+    "#...# .#. ....# ....# #...# #.... #.... ....# #...# #...#",
+    "#...# .#. ....# ....# #...# #.... #.... ....# #...# #...#",
+    "#...# .#. ....# ....# #...# #.... #.... ....# #...# #...#",
+    "#...# .#. ##### .#### ##### ##### ##### ....# ##### #####",
+    "#...# .#. #.... ....# ....# ....# #...# ....# #...# ....#",
+    "#...# .#. #.... ....# ....# ....# #...# ....# #...# ....#",
+    "#...# .#. #.... ....# ....# ....# #...# ....# #...# ....#",
+    "##### ### ##### ##### ....# ##### ##### ....# ##### #####"
+].map(row => row.split(" "));
+
+function drawPixelDigit(render, rows, digit, x, top, unit, ink, shade, disk) {
     for (let i = 0; i < rows.length; i++) {
         const y = Math.round(top + i * unit);
         const height = Math.round(top + (i + 1) * unit) - y;
@@ -44,9 +56,10 @@ export function drawClock(render, date, settings, font, weather, percent, palett
     const use12 = settings.format ? settings.format === 12 : watch.hour12;
     const hour = use12 ? date.getHours() % 12 || 12 : date.getHours();
     const digits = String(hour).padStart(2, "0") + String(date.getMinutes()).padStart(2, "0");
-    const unit = render.height / 60;
+    const rows = settings.font?.startsWith("Digital ") ? digital : skyview;
+    const height = font ? font.ascent : (settings.font?.endsWith(" 50") ? 50 : 60);
+    const unit = height / rows.length;
     const gap = font ? 0 : unit / 2;
-    const height = font ? font.ascent : 13 * unit;
     const spacing = font ? Math.max(3, font.height - height) : unit;
     const widths = digits.split("").map(digit =>
         font ? render.getTextWidth(digit, font) : rows[0][digit].length * unit);
@@ -69,7 +82,7 @@ export function drawClock(render, date, settings, font, weather, percent, palett
                 x += widths[i - 1] + gap;
             }
             if (font) render.drawText(digits[i], font, ink, Math.round(x), Math.round(y));
-            else drawPixelDigit(render, digits[i], x, y, unit, ink, shade, disk);
+            else drawPixelDigit(render, rows, digits[i], x, y, unit, ink, shade, disk);
         }
     }
     paint(palette.ink, through ? palette.ink : palette.shade);

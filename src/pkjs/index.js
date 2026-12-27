@@ -1,23 +1,9 @@
-const fonts = ["Skyview"];
-const sizes = {
-    "Bitham-Black": [30],
-    "Bitham-Bold": [42],
-    "Bitham-Light": [42, 34, 18],
-    "Bitham-Medium": [42, 34],
-    "DroidSerif-Bold": [28],
-    "Gothic-Regular": [36, 28, 24, 18, 14, 9],
-    "Gothic-Bold": [36, 28, 24, 18, 14],
-    "Leco-Bold": [38, 36, 32, 26, 20],
-    "Leco-Light": [28],
-    "Leco-Regular": [42],
-    "Roboto-Bold": [49],
-    "Roboto-Condensed": [21]
-};
-for (const family of Object.keys(sizes)) {
-    for (const size of sizes[family]) fonts.push(family + " " + size);
-}
+const fonts = [
+    "Skyview 60", "Skyview 50", "Digital 60", "Digital 50",
+    "Roboto-Bold 49", "Bitham-Bold 42", "Bitham-Light 42"
+];
 
-const defaults = { font: "Skyview", format: 0, date: false, weather: false, labelSize: 8, battery: "off" };
+const defaults = { font: "Skyview 60", format: 0, date: false, weather: false, labelSize: 8, battery: "off" };
 let settings = loadSettings();
 let weather = "";
 let subscription;
@@ -35,7 +21,17 @@ function loadSettings() {
     if (saved === null) return defaults;
     try {
         const value = JSON.parse(saved);
-        if (value && typeof value === "object" && value.labelSize === undefined) value.labelSize = defaults.labelSize;
+        if (value && typeof value === "object") {
+            if (value.labelSize === undefined) value.labelSize = defaults.labelSize;
+            if (typeof value.font === "string" && !fonts.includes(value.font)) {
+                // Preserve other preferences when upgrading from a smaller system font.
+                if (value.font.startsWith("Leco-")) value.font = "Digital 60";
+                else if (value.font.startsWith("Roboto-")) value.font = "Roboto-Bold 49";
+                else if (value.font.startsWith("Bitham-Light")) value.font = "Bitham-Light 42";
+                else if (value.font.startsWith("Bitham-")) value.font = "Bitham-Bold 42";
+                else value.font = defaults.font;
+            }
+        }
         if (validSettings(value)) return value;
         console.log("Invalid stored Skyview settings");
     } catch (error) {

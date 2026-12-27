@@ -27,9 +27,28 @@ test("at half charge only the left digit of each row turns green, even with a na
     }
 });
 
+test("both pixel fonts draw two full-height rows at the selected size", () => {
+    for (const [width, height] of [[260, 260], [200, 228]]) {
+        for (const font of ["Skyview 50", "Skyview 60", "Digital 50", "Digital 60"]) {
+            const rows = new Set();
+            const render = {
+                width, height,
+                fillRectangle(color, x, y, w, h) {
+                    assert.ok(x >= 0 && y >= 0 && x + w <= width && y + h <= height);
+                    for (let i = y; i < y + h; i++) rows.add(i);
+                }
+            };
+            drawClock(render, new Date(2026, 11, 26, 0, 0), { font, format: 24 }, null, "", 50,
+                { ink: "white", shade: "white" }, { x: 100, y: 100, radius: 80 });
+            assert.equal(rows.size, Number(font.split(" ")[1]) * 2);
+        }
+    }
+});
+
 test("rotated labels are centered and clear of the seconds track on both screens", () => {
     const date = dateLabel(new Date(2026, 11, 26));
-    assert.equal(date, "Saturday, Dec 26");
+    assert.equal(date, "Sat, Dec 26");
+    assert.equal(dateLabel(new Date(2026, 11, 28)), "Mon, Dec 28");
     for (const [width, height] of [[260, 260], [200, 228]]) {
         for (const [text, direction] of [[date, -1], ["Partly cloudy, -18°", 1]]) {
             let top, bottom, left, right;
@@ -47,7 +66,7 @@ test("rotated labels are centered and clear of the seconds track on both screens
                     else assert.ok(dx < width / 2 - 8 && dy < height / 2 - 8);
                 }
             };
-            const center = width / 2 + direction * 68;
+            const center = width / 2 + direction * 71;
             for (const size of [8, 16]) {
                 top = height;
                 left = width;
@@ -89,7 +108,7 @@ test("phone settings survive shorter saves and weather can be disabled without a
     }
     runInNewContext(script, { ...phone });
     const defaults = config({ type: "load" }).settings;
-    const settings = { ...defaults, font: "Roboto-Condensed 21", format: 24, weather: true, labelSize: 16 };
+    const settings = { ...defaults, font: "Roboto-Bold 49", format: 24, weather: true, labelSize: 16 };
     assert.ok(config({ type: "save", settings }).saved);
     subscription.onData({ instances: [{ properties: {
         temperature: { numericValue: { value: 41.8 } }, condition: { shortText: { text: "Cloudy" } }
@@ -109,4 +128,10 @@ test("phone settings survive shorter saves and weather can be disabled without a
     stored = JSON.stringify(shorter);
     runInNewContext(script, { ...phone });
     assert.deepEqual({ ...config({ type: "load" }).settings }, { ...shorter, labelSize: 8 });
+    stored = JSON.stringify({ ...settings, font: "Roboto-Condensed 21" });
+    runInNewContext(script, { ...phone });
+    const restored = config({ type: "load" });
+    assert.deepEqual({ ...restored.settings }, settings);
+    assert.ok(restored.fonts.every(name => Number(name.split(" ")[1]) > 40));
+    assert.ok(config({ type: "save", settings: JSON.parse(stored) }).error);
 });
