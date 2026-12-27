@@ -7,9 +7,9 @@ import { drawClock } from "./digits";
 const render = new Poco(screen);
 const day = {
     background: render.makeColor(255, 255, 255),
-    disk: render.makeColor(255, 255, 0),
+    disk: render.makeColor(255, 170, 0),
     ink: render.makeColor(0, 0, 0),
-    shade: render.makeColor(170, 85, 0),
+    shade: render.makeColor(85, 0, 0),
     green: render.makeColor(0, 170, 0)
 };
 const night = {

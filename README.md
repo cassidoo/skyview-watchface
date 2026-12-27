@@ -1,55 +1,65 @@
-Skyview Watchface
------------------
+# Skyview Watchface
 
-Skyview is an Alloy JavaScript watchface for Pebble Round 2 (`gabbro`) and
-Pebble Time 2 (`emery`). Hours sit above minutes, and a red dot moves clockwise
-around the edge each second.
+A Pebble watchface that highlights where the sun (or moon!) is in the sky.
 
-The yellow sun crosses the face from sunrise to sunset. At sunset the face
-turns black and a gray moon tracks progress until sunrise, not the moon's
-astronomical position or phase.
+![Skyview at 08:24 on a Pebble Round 2](screenshots/gabbro_4_morning.png) ![Skyview at 20:37 on a Pebble Round 2](screenshots/gabbro_2_night.png)
 
-With location permission, the phone sends coordinates rounded to 0.01 degrees
-on launch and hourly. The watch saves the last location and estimates solar
-times offline. Before the first fix, daylight runs from 6 a.m. to 6 p.m.
-local time.
+The sun moves across the screen throughout the day. When the sun sets, your watch goes into dark mode! The moon makes its way across the screen until sunrise.
+(I took some artistic liberties with the moon. It shows how far into the night you are, not where the actual moon is. Forgive me.)
 
-### Settings
+## Other things it can show
 
-Open Skyview's settings in the Pebble app and tap **Save settings** after
-making changes. The original pixel font and the watch's clock format are the
-defaults. You can choose an Alloy system font and override the format with
-12- or 24-hour time without changing the rest of the watch.
+Open Skyview's settings in the Pebble app, pick what you want, and tap **Save settings**.
 
-Enable the date on the left or weather on the right independently. **Date and
-weather size** sets both labels to Small (8 px, default) or Large (16 px)
-without changing the time font. Weather
-uses the Pebble app's first weather location, provider and temperature units.
-It needs location permission and a plugin-enabled Pebble app, not an API key.
-The label stays hidden when no reading is available.
+- **Time:** Keep the pixel font or pick a Pebble system font. It uses your
+  watch's 12- or 24-hour setting unless you pick one here.
+- **Date and weather:** Add the date on the left, the weather on the right, or both.
+- **Battery:** Put a bar above or below the time, or pick **Green fill through
+  digits**.
 
-Battery level is off by default. Choose a bar above or below the clock, or
-fill both rows of digits from left to right. At 50% charge, the first digit
-of each row is green.
+## How does it know when the sun sets?
 
-### Build and run
+With your permission, your phone sends your location (rounded to 0.01 degrees)
+to your watch when Skyview starts and once an hour after that. Your watch does
+the math, so it works offline, too. Until it gets a location, the sun's up
+from 6am to 6pm.
 
-Install the [Pebble SDK](https://developer.repebble.com/sdk/) (4.44 or newer),
-then run:
+Weather comes from the first location in your Pebble app, in your preferred
+units. You'll need location permission and a Pebble app that supports plugins,
+but no API key. If there's no weather data, that side stays blank.
+
+## Run it locally
+
+This is built with JavaScript and Pebble Alloy. Install the
+[Pebble SDK](https://developer.repebble.com/sdk/) (4.44 or newer), then run:
 
 ```sh
 pebble build
 pebble install --emulator gabbro
 ```
 
-To open settings, set today's local time, and simulate 50% charge:
+That's for the **Round 2**. Swap `gabbro` for `emery` for the **Time 2**.
+The `.pbw` you can install on your watch is in `build/`.
+
+If you don't feel like waiting around for sunset:
+
+```sh
+pebble emu-set-time --emulator gabbro 21:30:00
+```
+
+Or try the 12:34 thing! Open settings and save **Green fill through digits**:
 
 ```sh
 pebble emu-app-config --emulator gabbro --uuid c235ccf5-5f4e-493b-9a57-fac53735112f
-pebble emu-set-time --emulator gabbro 12:34:00
-pebble emu-battery --emulator gabbro --percent 50
 ```
 
-Use `emery` instead for Time 2. The emulator clock keeps running from the
-selected time. Its weather plugin supplies sample data. The installable
-`.pbw` is in `build/`. Run `npm test` with Node.js 18 or newer.
+Then fake the battery level and time:
+
+```sh
+pebble emu-battery --emulator gabbro --percent 50
+pebble emu-set-time --emulator gabbro 12:34:00
+```
+
+The emulator clock keeps ticking, but the weather is fake.
+
+Tests: `npm test` (Node.js 18 or newer).

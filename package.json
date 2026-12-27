@@ -1,5 +1,14 @@
 {
-    "author": "MakeAwesomeHappen",
+    "author": "cassidoo",
+    "description": "A Pebble watchface that goes into dark mode when the sun sets where you are.",
+    "homepage": "https://github.com/cassidoo/skyview-watchface#readme",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/cassidoo/skyview-watchface.git"
+    },
+    "bugs": {
+        "url": "https://github.com/cassidoo/skyview-watchface/issues"
+    },
     "dependencies": {},
     "keywords": [
         "pebble-app"
