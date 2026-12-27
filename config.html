@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Skyview settings</title>
+    <style>
+        :root { color-scheme: light dark; font: 16px system-ui, sans-serif; }
+        body { max-width: 30rem; margin: auto; padding: 1.25rem; }
+        h1 { display: flex; align-items: center; gap: .6rem; margin: 0 0 1.5rem; font-size: 1.7rem; }
+        h1::before { content: ""; width: 1.2em; height: 1.2em; border-radius: 50%;
+            background: radial-gradient(circle at 30% 80%, #ffd527 48%, #292933 49%); }
+        fieldset { padding: 0; margin: 0; border: none; min-width: 0; }
+        label { display: block; font-weight: 600; margin-bottom: 1.2rem; }
+        select, button { font: inherit; width: 100%; padding: .75rem; border-radius: .65rem; }
+        select { display: block; margin-top: .4rem; border: 1px solid #8888; font-weight: 400; }
+        input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: #338053; }
+        .option { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+        small { display: block; font-weight: 400; opacity: .75; margin-top: .2rem; }
+        button { border: 0; background: #ffd527; color: #191923; font-weight: 700; cursor: pointer; }
+        #status { text-align: center; font-size: .9rem; }
+    </style>
+</head>
+<body>
+    <h1>Skyview</h1>
+    <form>
+        <fieldset disabled>
+            <label>Time font<select name="font"></select></label>
+            <label>Time format
+                <select name="format">
+                    <option value="0">Use watch setting</option>
+                    <option value="12">12-hour</option>
+                    <option value="24">24-hour</option>
+                </select>
+            </label>
+            <label class="option">
+                <span>Date on the left<small>Saturday, Dec 26</small></span>
+                <input type="checkbox" name="date">
+            </label>
+            <label class="option">
+                <span>Weather on the right<small>Uses your first Pebble weather location and preferred units.</small></span>
+                <input type="checkbox" name="weather">
+            </label>
+            <label>Date and weather size
+                <select name="labelSize">
+                    <option value="8">Small (8 px)</option>
+                    <option value="16">Large (16 px)</option>
+                </select>
+            </label>
+            <label>Battery level
+                <select name="battery">
+                    <option value="off">Off</option>
+                    <option value="above">Bar above time</option>
+                    <option value="below">Bar below time</option>
+                    <option value="digits">Green fill through digits</option>
+                </select>
+            </label>
+            <button>Save settings</button>
+        </fieldset>
+    </form>
+    <p id="status" role="status">Connecting to Skyview...</p>
+    <script>
+        const form = document.querySelector("form");
+        const fieldset = form.querySelector("fieldset");
+        const fields = form.elements;
+        const statusLine = document.querySelector("#status");
+
+        async function request(message) {
+            try {
+                const result = await Pebble.sendMessage("pkjs", message);
+                if (result.error) throw new Error(result.error);
+                return result;
+            } catch (error) {
+                statusLine.textContent = "Could not reach Skyview: " + error.message;
+            }
+        }
+
+        Pebble.addEventListener("ready", async event => {
+            if (event.target !== "pkjs") return;
+            const result = await request({ type: "load" });
+            if (!result) return;
+            fields.font.replaceChildren();
+            for (const font of result.fonts) {
+                const name = font.replace("DroidSerif", "Droid Serif").replace("-", " ");
+                fields.font.add(new Option(name, font));
+            }
+            for (const key of ["font", "format", "labelSize", "battery"]) fields[key].value = result.settings[key];
+            for (const key of ["date", "weather"]) fields[key].checked = result.settings[key];
+            fieldset.disabled = false;
+            statusLine.textContent = "";
+        });
+
+        form.oninput = () => { statusLine.textContent = ""; };
+        form.onsubmit = async event => {
+            event.preventDefault();
+            const settings = {
+                font: fields.font.value,
+                format: Number(fields.format.value),
+                date: fields.date.checked,
+                weather: fields.weather.checked,
+                labelSize: Number(fields.labelSize.value),
+                battery: fields.battery.value
+            };
+            fieldset.disabled = true;
+            statusLine.textContent = "Saving...";
+            const result = await request({ type: "save", settings });
+            fieldset.disabled = false;
+            if (result && result.saved) statusLine.textContent = "Settings saved.";
+        };
+    </script>
+</body>
+</html>

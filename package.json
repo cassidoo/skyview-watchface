@@ -10,7 +10,8 @@
     },
     "pebble": {
         "displayName": "Skyview",
-        "capabilities": ["location"],
+        "capabilities": ["location", "configurable"],
+        "configPage": "config.html",
         "enableMultiJS": true,
         "manifestVersion": 2,
         "messageKeys": ["LATITUDE", "LONGITUDE", "FONT", "FORMAT", "DATE", "BATTERY", "WEATHER", "LABEL_SIZE"],
@@ -26,7 +27,7 @@
         "usesPermissions": [
             {
                 "name": "Location",
-                "reason": "Calculate local sunrise and sunset on your watch",
+                "reason": "Calculate local sunrise and sunset and show optional weather",
                 "required": false
             }
         ],
