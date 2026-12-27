@@ -1,42 +1,76 @@
 import Poco from "commodetto/Poco";
 import Message from "pebble/message";
+import Battery from "embedded:sensor/Battery";
 import { skyAt } from "./sky";
-import { drawPair } from "./digits";
+import { drawClock } from "./digits";
 
 const render = new Poco(screen);
 const day = {
     background: render.makeColor(255, 255, 255),
     disk: render.makeColor(255, 255, 0),
     ink: render.makeColor(0, 0, 0),
-    shade: render.makeColor(170, 85, 0)
+    shade: render.makeColor(170, 85, 0),
+    green: render.makeColor(0, 170, 0)
 };
 const night = {
     background: day.ink,
     disk: render.makeColor(85, 85, 85),
     ink: day.background,
-    shade: render.makeColor(170, 170, 170)
+    shade: render.makeColor(170, 170, 170),
+    green: render.makeColor(0, 255, 85)
 };
 const red = render.makeColor(255, 0, 0);
 const dotRadius = screen.round ? 3 : 2;
 let coordinates = JSON.parse(localStorage.getItem("coordinates") || "null");
+let settings = JSON.parse(localStorage.getItem("settings") || "{}");
+let font = timeFont(settings.font);
+let weather = "";
 let lastTick, previousDot, palette, disk;
 
+function timeFont(name) {
+    if (!name || name === "Skyview") return null;
+    const [family, size] = name.split(" ");
+    return new render.Font(family, Number(size));
+}
+
+const battery = new Battery({
+    onSample() {
+        batteryPercent = this.sample().percent;
+        if (settings.battery !== "off") lastTick = undefined;
+    }
+});
+let batteryPercent = battery.sample().percent;
+
 new Message({
-    keys: ["LATITUDE", "LONGITUDE"],
-    input: 64,
+    keys: ["LATITUDE", "LONGITUDE", "FONT", "FORMAT", "DATE", "BATTERY", "WEATHER", "LABEL_SIZE"],
+    input: 256,
     output: 64,
     onReadable() {
         const message = this.read();
-        const latitude = message.get("LATITUDE") / 100;
-        const longitude = message.get("LONGITUDE") / 100;
-        if (!(Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180)) {
-            console.log("Invalid location sample");
-            return;
+        if (message.has("LATITUDE") || message.has("LONGITUDE")) {
+            const latitude = message.get("LATITUDE") / 100;
+            const longitude = message.get("LONGITUDE") / 100;
+            if (!(Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180)) {
+                console.log("Invalid location sample");
+            } else if (latitude !== coordinates?.latitude || longitude !== coordinates?.longitude) {
+                coordinates = { latitude, longitude };
+                localStorage.setItem("coordinates", JSON.stringify(coordinates));
+            }
         }
-        if (latitude === coordinates?.latitude && longitude === coordinates?.longitude) return;
-        coordinates = { latitude, longitude };
+        if (message.has("FONT")) {
+            if (settings.font !== message.get("FONT")) font = timeFont(message.get("FONT"));
+            settings = {
+                font: message.get("FONT"),
+                format: message.get("FORMAT"),
+                date: message.get("DATE"),
+                labelSize: message.get("LABEL_SIZE"),
+                battery: message.get("BATTERY")
+            };
+            const value = JSON.stringify(settings);
+            if (localStorage.getItem("settings") !== value) localStorage.setItem("settings", value);
+        }
+        if (message.has("WEATHER")) weather = message.get("WEATHER");
         lastTick = undefined;
-        localStorage.setItem("coordinates", JSON.stringify(coordinates));
     }
 });
 
@@ -88,15 +122,8 @@ function draw({ date }) {
     }
     render.fillRectangle(palette.background, 0, 0, render.width, render.height);
     render.drawCircle(palette.disk, disk.x, disk.y, disk.radius, 0, 360);
-    if (full) {
-        const unit = render.height / 60;
-        const hours = date.getHours();
-        drawPair(render, watch.hour12 ? hours % 12 || 12 : hours,
-            render.height / 2 - 13.5 * unit, unit, palette.ink, palette.shade, disk);
-        drawPair(render, date.getMinutes(), render.height / 2 + 0.5 * unit,
-            unit, palette.ink, palette.shade, disk);
-    }
     render.drawCircle(red, dot.x, dot.y, dotRadius, 0, 360);
+    if (full) drawClock(render, date, settings, font, weather, batteryPercent, palette, disk);
     render.end();
     previousDot = dot;
     lastTick = tick;

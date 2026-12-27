@@ -13,7 +13,7 @@
         "capabilities": ["location"],
         "enableMultiJS": true,
         "manifestVersion": 2,
-        "messageKeys": ["LATITUDE", "LONGITUDE"],
+        "messageKeys": ["LATITUDE", "LONGITUDE", "FONT", "FORMAT", "DATE", "BATTERY", "WEATHER", "LABEL_SIZE"],
         "projectType": "moddable",
         "resources": {
             "media": []
