@@ -34,6 +34,10 @@
                 </select>
             </label>
             <label class="option">
+                <span>Show second hand<small>The red dot around the edge of the screen.</small></span>
+                <input type="checkbox" name="secondHand" checked>
+            </label>
+            <label class="option">
                 <span>Date on the left<small>Sat, Dec 26</small></span>
                 <input type="checkbox" name="date">
             </label>
@@ -85,7 +89,7 @@
                 fields.font.add(new Option(name, font));
             }
             for (const key of ["font", "format", "labelSize", "battery"]) fields[key].value = result.settings[key];
-            for (const key of ["date", "weather"]) fields[key].checked = result.settings[key];
+            for (const key of ["secondHand", "date", "weather"]) fields[key].checked = result.settings[key];
             fieldset.disabled = false;
             statusLine.textContent = "";
         });
@@ -96,6 +100,7 @@
             const settings = {
                 font: fields.font.value,
                 format: Number(fields.format.value),
+                secondHand: fields.secondHand.checked,
                 date: fields.date.checked,
                 weather: fields.weather.checked,
                 labelSize: Number(fields.labelSize.value),

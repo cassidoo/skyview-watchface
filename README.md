@@ -15,6 +15,8 @@ Open Skyview's settings in the Pebble app, pick what you want, and tap **Save se
 
 - **Time:** Keep the pixel font or pick a Pebble system font. It uses your
   watch's 12- or 24-hour setting unless you pick one here.
+- **Second hand:** The red dot is shown by default. Uncheck **Show second hand**
+  to hide it.
 - **Date and weather:** Add the date on the left, the weather on the right, or both.
 - **Battery:** Put a bar above or below the time, or pick **Green fill through
   digits**.

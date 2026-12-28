@@ -23,7 +23,7 @@
         "configPage": "config.html",
         "enableMultiJS": true,
         "manifestVersion": 2,
-        "messageKeys": ["LATITUDE", "LONGITUDE", "FONT", "FORMAT", "DATE", "BATTERY", "WEATHER", "LABEL_SIZE"],
+        "messageKeys": ["LATITUDE", "LONGITUDE", "FONT", "FORMAT", "DATE", "BATTERY", "WEATHER", "LABEL_SIZE", "SECOND_HAND"],
         "projectType": "moddable",
         "resources": {
             "media": [
