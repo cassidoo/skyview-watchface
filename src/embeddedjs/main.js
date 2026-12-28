@@ -28,6 +28,8 @@ let weather = "";
 let lastTick, previousDot, palette, disk;
 
 function timeFont(name) {
+    // Pebble resource IDs follow the order of package.json's media entries.
+    if (name === "Roboto-Bold 60") return new render.Font(2);
     // Older cached fonts use the default pixel clock until the phone syncs.
     if (!["Roboto-Bold 49", "Bitham-Bold 42", "Bitham-Light 42"].includes(name)) return null;
     const [family, size] = name.split(" ");

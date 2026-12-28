@@ -139,6 +139,13 @@ test("phone settings survive shorter saves and weather can be disabled without a
     assert.deepEqual({ ...restored.settings }, settings);
     assert.ok(restored.fonts.every(name => Number(name.split(" ")[1]) > 40));
     assert.ok(config({ type: "save", settings: JSON.parse(stored) }).error);
+    assert.ok(restored.fonts.includes("Roboto-Bold 60"));
+    const largeRoboto = { ...shorter, labelSize: 8, secondHand: true, font: "Roboto-Bold 60" };
+    assert.ok(config({ type: "save", settings: largeRoboto }).saved);
+    sync();
+    assert.equal(sent.FONT, largeRoboto.font);
+    runInNewContext(script, { ...phone });
+    assert.deepEqual({ ...config({ type: "load" }).settings }, largeRoboto);
 });
 
 test("watch hides the seconds dot without losing clock updates and restores it when enabled", () => {
