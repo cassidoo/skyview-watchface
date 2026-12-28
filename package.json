@@ -32,6 +32,12 @@
                     "name": "IMAGE_MENU_ICON",
                     "file": "images/menu-icon.png",
                     "menuIcon": true
+                },
+                {
+                    "type": "font",
+                    "name": "FONT_ROBOTO_BOLD_60",
+                    "file": "fonts/Roboto-Bold-Digits.ttf",
+                    "characterRegex": "[0-9]"
                 }
             ]
         },

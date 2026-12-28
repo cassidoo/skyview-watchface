@@ -13,8 +13,7 @@ The sun moves across the screen throughout the day. When the sun sets, your watc
 
 Open Skyview's settings in the Pebble app, pick what you want, and tap **Save settings**.
 
-- **Time:** Keep the pixel font or pick a Pebble system font. It uses your
-  watch's 12- or 24-hour setting unless you pick one here.
+- **Time:** Choose 12-hour or 24-hour time.
 - **Second hand:** The red dot is shown by default. Uncheck **Show second hand**
   to hide it.
 - **Date and weather:** Add the date on the left, the weather on the right, or both.
@@ -67,3 +66,8 @@ pebble emu-set-time --emulator gabbro 12:34:00
 The emulator clock keeps ticking, but the weather is fake.
 
 Tests: `npm test` (Node.js 18 or newer).
+
+## Font License
+
+The bundled [Roboto Bold](https://github.com/googlefonts/roboto-2/blob/38062f4b4a0be4346d07a928408da21602545e9e/src/hinted/Roboto-Bold.ttf)
+is subsetted to digits and distributed under the [Apache 2.0 license](resources/fonts/LICENSE).

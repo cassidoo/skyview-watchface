@@ -1,6 +1,6 @@
 const fonts = [
     "Skyview 60", "Skyview 50", "Digital 60", "Digital 50",
-    "Roboto-Bold 49", "Bitham-Bold 42", "Bitham-Light 42"
+    "Roboto-Bold 49", "Roboto-Bold 60", "Bitham-Bold 42", "Bitham-Light 42"
 ];
 
 const defaults = { font: "Skyview 60", format: 0, date: false, weather: false, labelSize: 8, battery: "off", secondHand: true };
