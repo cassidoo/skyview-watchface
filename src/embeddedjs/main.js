@@ -43,7 +43,7 @@ const battery = new Battery({
 let batteryPercent = battery.sample().percent;
 
 new Message({
-    keys: ["LATITUDE", "LONGITUDE", "FONT", "FORMAT", "DATE", "BATTERY", "WEATHER", "LABEL_SIZE"],
+    keys: ["LATITUDE", "LONGITUDE", "FONT", "FORMAT", "DATE", "BATTERY", "WEATHER", "LABEL_SIZE", "SECOND_HAND"],
     input: 256,
     output: 64,
     onReadable() {
@@ -65,7 +65,8 @@ new Message({
                 format: message.get("FORMAT"),
                 date: message.get("DATE"),
                 labelSize: message.get("LABEL_SIZE"),
-                battery: message.get("BATTERY")
+                battery: message.get("BATTERY"),
+                secondHand: message.has("SECOND_HAND") ? message.get("SECOND_HAND") !== 0 : settings.secondHand
             };
             const value = JSON.stringify(settings);
             if (localStorage.getItem("settings") !== value) localStorage.setItem("settings", value);
@@ -101,8 +102,10 @@ function secondDot(second) {
 function draw({ date }) {
     const tick = Math.floor(date.getTime() / 1000);
     const second = date.getSeconds();
-    const dot = secondDot(second);
     const full = second === 0 || lastTick === undefined || tick !== lastTick + 1;
+    const dot = settings.secondHand !== false ? secondDot(second) : null;
+    lastTick = tick;
+    if (!full && !dot) return;
     if (full) {
         const { daylight, progress } = skyAt(date, coordinates);
         const t = 2 * progress - 1;
@@ -123,11 +126,10 @@ function draw({ date }) {
     }
     render.fillRectangle(palette.background, 0, 0, render.width, render.height);
     render.drawCircle(palette.disk, disk.x, disk.y, disk.radius, 0, 360);
-    render.drawCircle(red, dot.x, dot.y, dotRadius, 0, 360);
+    if (dot) render.drawCircle(red, dot.x, dot.y, dotRadius, 0, 360);
     if (full) drawClock(render, date, settings, font, weather, batteryPercent, palette, disk);
     render.end();
     previousDot = dot;
-    lastTick = tick;
 }
 
 watch.addEventListener("secondchange", draw);

@@ -108,7 +108,8 @@ test("phone settings survive shorter saves and weather can be disabled without a
     }
     runInNewContext(script, { ...phone });
     const defaults = config({ type: "load" }).settings;
-    const settings = { ...defaults, font: "Roboto-Bold 49", format: 24, weather: true, labelSize: 16 };
+    assert.equal(defaults.secondHand, true);
+    const settings = { ...defaults, font: "Roboto-Bold 49", format: 24, weather: true, labelSize: 16, secondHand: false };
     assert.ok(config({ type: "save", settings }).saved);
     subscription.onData({ instances: [{ properties: {
         temperature: { numericValue: { value: 41.8 } }, condition: { shortText: { text: "Cloudy" } }
@@ -116,22 +117,79 @@ test("phone settings survive shorter saves and weather can be disabled without a
     sync();
     assert.equal(sent.WEATHER, "Cloudy, 42°");
     assert.equal(sent.LABEL_SIZE, 16);
+    assert.equal(sent.SECOND_HAND, 0);
+    assert.equal(JSON.parse(stored).secondHand, false);
     const shorter = { ...defaults, format: 12 };
     assert.ok(config({ type: "save", settings: shorter }).saved);
     sync();
     assert.equal(subscription, null);
     assert.equal(sent.WEATHER, "");
     assert.equal(sent.LABEL_SIZE, 8);
+    assert.equal(sent.SECOND_HAND, 1);
     runInNewContext(script, { ...phone });
     assert.deepEqual({ ...config({ type: "load" }).settings }, shorter);
     delete shorter.labelSize;
+    delete shorter.secondHand;
     stored = JSON.stringify(shorter);
     runInNewContext(script, { ...phone });
-    assert.deepEqual({ ...config({ type: "load" }).settings }, { ...shorter, labelSize: 8 });
+    assert.deepEqual({ ...config({ type: "load" }).settings }, { ...shorter, labelSize: 8, secondHand: true });
     stored = JSON.stringify({ ...settings, font: "Roboto-Condensed 21" });
     runInNewContext(script, { ...phone });
     const restored = config({ type: "load" });
     assert.deepEqual({ ...restored.settings }, settings);
     assert.ok(restored.fonts.every(name => Number(name.split(" ")[1]) > 40));
     assert.ok(config({ type: "save", settings: JSON.parse(stored) }).error);
+});
+
+test("watch hides the seconds dot without losing clock updates and restores it when enabled", () => {
+    const script = readFileSync(new URL("../src/embeddedjs/main.js", import.meta.url), "utf8")
+        .replace(/^import .*;\n/gm, "");
+    const stored = new Map();
+    const frames = [];
+    let draw, receive, frame;
+    const runtime = {
+        screen: { round: false },
+        localStorage: {
+            getItem: key => stored.get(key) ?? null,
+            setItem: (key, value) => stored.set(key, value)
+        },
+        Poco: class {
+            width = 200;
+            height = 228;
+            makeColor(...rgb) { return rgb.join(","); }
+            begin(...bounds) { frame = { full: bounds.length === 0, dot: false, clock: false }; }
+            fillRectangle() {}
+            drawCircle(color) { if (color === "255,0,0") frame.dot = true; }
+            end() { frames.push(frame); }
+        },
+        Message: class {
+            constructor({ onReadable }) {
+                receive = value => onReadable.call({ read: () => new Map(Object.entries(value)) });
+            }
+        },
+        Battery: class { sample() { return { percent: 50 }; } },
+        skyAt: () => ({ daylight: true, progress: 0.5 }),
+        drawClock: () => { frame.clock = true; },
+        watch: { addEventListener(name, callback) { draw = callback; } }
+    };
+    const tick = second => draw({ date: new Date(2026, 11, 26, 12, 34, second) });
+    runInNewContext(script, { ...runtime });
+    tick(57);
+    receive({ FONT: "Skyview 60", SECOND_HAND: 0 });
+    tick(58);
+    tick(59);
+    tick(60);
+    runInNewContext(script, { ...runtime });
+    tick(61);
+    receive({ FONT: "Skyview 60", SECOND_HAND: 1 });
+    tick(62);
+    tick(63);
+    assert.deepEqual(frames, [
+        { full: true, dot: true, clock: true },
+        { full: true, dot: false, clock: true },
+        { full: true, dot: false, clock: true },
+        { full: true, dot: false, clock: true },
+        { full: true, dot: true, clock: true },
+        { full: false, dot: true, clock: false }
+    ]);
 });
